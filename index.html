@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoops Projections (1H / FT)</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --accent: #38bdf8; --over: #22c55e; --under: #f59e0b; --even: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 720px; margin: auto; }
+    header { margin-bottom: 16px; }
+    h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 14px 0; padding-bottom: 4px; }
+    .tab {
+      background: var(--card); color: var(--text); border: 1px solid #334155;
+      padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #0f172a; font-weight: 700; border-color: var(--accent); }
+    .grid { display: grid; gap: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; border: 1px solid #334155; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.78rem; }
+    .badge { padding: 2px 8px; border-radius: 6px; font-weight: 700; background: #334155; }
+    .HIGH { color: #4ade80; } .MED { color: #facc15; } .LOW { color: #f87171; }
+    .match { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid #334155; font-size: 0.9rem; }
+    .pill { padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+    .OVER { background: rgba(34,197,94,.2); color: var(--over); }
+    .UNDER { background: rgba(245,158,11,.2); color: var(--under); }
+    .EVEN { background: rgba(100,116,139,.25); color: #cbd5e1; }
+    .pick { margin-top: 8px; padding-top: 8px; border-top: 1px solid #334155; font-weight: 700; color: #4ade80; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Basketball 1H & FT Projections</h1>
+    <div class="sub" id="updated">Loading latest model slate...</div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-lg="ALL">ALL</button>
+      <button class="tab" data-lg="EUROLEAGUE">EUROLEAGUE</button>
+      <button class="tab" data-lg="ACB">ACB</button>
+      <button class="tab" data-lg="BSL">BSL</button>
+      <button class="tab" data-lg="BBL">BBL</button>
+    </div>
+  </header>
+  <main class="grid" id="cards"></main>
+
+  <script>
+    let allCards = [];
+    let currentLeague = "ALL";
+
+    function render() {
+      const box = document.getElementById("cards");
+      const list = currentLeague === "ALL" ? allCards : allCards.filter(c => c.league === currentLeague);
+      if (!list.length) {
+        box.innerHTML = `<div class="card">No upcoming games queued for ${currentLeague}.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(c => `
+        <div class="card">
+          <div class="top">
+            <span class="badge">${c.league}</span>
+            <span class="badge ${c.confidence}">CONF: ${c.confidence}</span>
+          </div>
+          <div class="match">${c.home} vs ${c.away}</div>
+          <div class="row">
+            <span>1H Total: <strong>${c.h1_total}</strong> (${c.h1_home} / ${c.h1_away})</span>
+            <span class="pill ${c.h1_lean}">${c.h1_lean}</span>
+          </div>
+          <div class="row">
+            <span>FT Total: <strong>${c.ft_total}</strong> (${c.ft_home} / ${c.ft_away})</span>
+            <span class="pill ${c.ft_lean}">${c.ft_lean}</span>
+          </div>
+          <div class="pick">Direct Pick: ${c.pick}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("tabs").addEventListener("click", e => {
+      if (!e.target.classList.contains("tab")) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      e.target.classList.add("active");
+      currentLeague = e.target.dataset.lg;
+      render();
+    });
+
+    fetch("projections.json?v=" + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        allCards = data.cards || data;
+        if (data.updated_utc) {
+          document.getElementById("updated").textContent = "Auto-updated: " + data.updated_utc;
+        }
+        render();
+      })
+      .catch(() => {
+        document.getElementById("updated").textContent = "Waiting for first projections.json run...";
+      });
+  </script>
+</body>
+</html>
