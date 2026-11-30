@@ -92,7 +92,12 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
     ]
     for url in urls:
         try:
-            resp = requests.get(url, timeout=12)
+                    headers = {
+                "User-Agent": "Mozilla/5.0",
+                "Accept": "application/json",
+            }
+            resp = requests.get(url, headers=headers, timeout=12)
+        
             if resp.status_code != 200:
                 continue
             payload = resp.json()
