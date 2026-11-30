@@ -22,7 +22,8 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install pandas numpy joblib requests
+        run: pip install pandas numpy joblib requests scikit-learn
+    
 
       - name: Run projection updater
         run: python update_projections.py
