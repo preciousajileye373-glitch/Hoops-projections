@@ -1,0 +1,84 @@
+{
+  "updated_utc": "2026-11-30 10:33 UTC",
+  "count": 6,
+  "cards": [
+    {
+      "id": "euroleague-1-MACCAB-DUBAI ",
+      "league": "EUROLEAGUE",
+      "home_team": "MACCABI PLAYTIKA TEL AVIV",
+      "away_team": "DUBAI BASKETBALL",
+      "matchup": "MACCABI PLAYTIKA TEL AVIV vs DUBAI BASKETBALL",
+      "tipoff_utc": "",
+      "proj_1h": 89.1,
+      "line_1h": 83.5,
+      "edge_1h": 5.6,
+      "signal": "STRONG OVER",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "euroleague-2-ZALGIR-PANATH",
+      "league": "EUROLEAGUE",
+      "home_team": "ZALGIRIS KAUNAS",
+      "away_team": "PANATHINAIKOS AKTOR ATHENS",
+      "matchup": "ZALGIRIS KAUNAS vs PANATHINAIKOS AKTOR ATHENS",
+      "tipoff_utc": "",
+      "proj_1h": 81.2,
+      "line_1h": 81.5,
+      "edge_1h": -0.3,
+      "signal": "PASS",
+      "confidence": "LOW"
+    },
+    {
+      "id": "euroleague-3-FC BAY-BASKON",
+      "league": "EUROLEAGUE",
+      "home_team": "FC BAYERN MUNICH",
+      "away_team": "BASKONIA",
+      "matchup": "FC BAYERN MUNICH vs BASKONIA",
+      "tipoff_utc": "",
+      "proj_1h": 85.7,
+      "line_1h": 84.5,
+      "edge_1h": 1.2,
+      "signal": "PASS",
+      "confidence": "LOW"
+    },
+    {
+      "id": "euroleague-4-ARMANI-FENERB",
+      "league": "EUROLEAGUE",
+      "home_team": "ARMANI OLIMPIA MILAN",
+      "away_team": "FENERBAHCE",
+      "matchup": "ARMANI OLIMPIA MILAN vs FENERBAHCE",
+      "tipoff_utc": "",
+      "proj_1h": 86.0,
+      "line_1h": 81.5,
+      "edge_1h": 4.5,
+      "signal": "STRONG OVER",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "euroleague-5-PARIS -HAPOEL",
+      "league": "EUROLEAGUE",
+      "home_team": "PARIS BASKETBALL",
+      "away_team": "HAPOEL IBI TEL AVIV",
+      "matchup": "PARIS BASKETBALL vs HAPOEL IBI TEL AVIV",
+      "tipoff_utc": "",
+      "proj_1h": 87.1,
+      "line_1h": 86.5,
+      "edge_1h": 0.6,
+      "signal": "PASS",
+      "confidence": "LOW"
+    },
+    {
+      "id": "euroleague-6-VALENC-VIRTUS",
+      "league": "EUROLEAGUE",
+      "home_team": "VALENCIA BASKET",
+      "away_team": "VIRTUS BOLOGNA",
+      "matchup": "VALENCIA BASKET vs VIRTUS BOLOGNA",
+      "tipoff_utc": "",
+      "proj_1h": 94.3,
+      "line_1h": 84.5,
+      "edge_1h": 9.8,
+      "signal": "STRONG OVER",
+      "confidence": "HIGH"
+    }
+  ]
+}
