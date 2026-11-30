@@ -11,13 +11,13 @@ OUTPUT_JSON_PATH = "projections.json"
 
 # Fallback slate used only if live fixture feed returns no upcoming games
 FALLBACK_SLATE = [
-    {"league": "EUROLEAGUE", "home": "MACCABI", "away": "DUBAI", "line_1h": 83.5},
-    {"league": "EUROLEAGUE", "home": "ZALGIRIS", "away": "PANATHINAIKOS", "line_1h": 81.5},
-    {"league": "EUROLEAGUE", "home": "BAYERN", "away": "BASKONIA", "line_1h": 84.5},
-    {"league": "EUROLEAGUE", "home": "MILAN", "away": "FENERBAHCE", "line_1h": 81.5},
-    {"league": "EUROLEAGUE", "home": "PARIS", "away": "HAPOEL", "line_1h": 86.5},
-    {"league": "EUROLEAGUE", "home": "VALENCIA", "away": "VIRTUS", "line_1h": 84.5},
+    {"league": "EUROLEAGUE", "home": "ANADOLU EFES", "away": "VALENCIA BASKET", "line_1h": 82.5},
+    {"league": "EUROLEAGUE", "home": "FENERBAHCE", "away": "CRVENA ZVEZDA", "line_1h": 82.5},
+    {"league": "EUROLEAGUE", "home": "HAPOEL TEL AVIV", "away": "OLIMPIA MILANO", "line_1h": 82.5},
+    {"league": "EUROLEAGUE", "home": "BAYERN MUNICH", "away": "PARIS BASKETBALL", "line_1h": 82.5},
+    {"league": "EUROLEAGUE", "home": "REAL MADRID", "away": "BARCELONA", "line_1h": 82.5},
 ]
+
 
 
 def load_bundle_and_history():
