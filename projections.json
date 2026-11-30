@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-30 14:02 UTC",
+  "updated_utc": "2026-11-30 14:29 UTC",
   "count": 5,
   "cards": [
     {
@@ -13,7 +13,12 @@
       "line_1h": 82.5,
       "edge_1h": 3.6,
       "signal": "STRONG OVER",
-      "confidence": "HIGH"
+      "confidence": "HIGH",
+      "ft_total": 172.2,
+      "ft_home": 83.3,
+      "ft_away": 88.9,
+      "ft_lean": "OVER",
+      "pick": "1H STRONG OVER (82.5)"
     },
     {
       "id": "euroleague-2-FENERB-CRVENA",
@@ -26,7 +31,12 @@
       "line_1h": 82.5,
       "edge_1h": -2.2,
       "signal": "LEAN UNDER",
-      "confidence": "MEDIUM"
+      "confidence": "MEDIUM",
+      "ft_total": 160.7,
+      "ft_home": 80.2,
+      "ft_away": 80.5,
+      "ft_lean": "UNDER",
+      "pick": "1H LEAN UNDER (82.5)"
     },
     {
       "id": "euroleague-3-HAPOEL-OLIMPI",
@@ -39,7 +49,12 @@
       "line_1h": 82.5,
       "edge_1h": -2.5,
       "signal": "LEAN UNDER",
-      "confidence": "MEDIUM"
+      "confidence": "MEDIUM",
+      "ft_total": 160.0,
+      "ft_home": 80.0,
+      "ft_away": 80.0,
+      "ft_lean": "UNDER",
+      "pick": "1H LEAN UNDER (82.5)"
     },
     {
       "id": "euroleague-4-FC BAY-PARIS ",
@@ -52,7 +67,12 @@
       "line_1h": 82.5,
       "edge_1h": 1.7,
       "signal": "LEAN OVER",
-      "confidence": "MEDIUM"
+      "confidence": "MEDIUM",
+      "ft_total": 168.4,
+      "ft_home": 85.0,
+      "ft_away": 83.4,
+      "ft_lean": "OVER",
+      "pick": "1H LEAN OVER (82.5)"
     },
     {
       "id": "euroleague-5-REAL M-BARCEL",
@@ -65,7 +85,12 @@
       "line_1h": 82.5,
       "edge_1h": 5.8,
       "signal": "STRONG OVER",
-      "confidence": "HIGH"
+      "confidence": "HIGH",
+      "ft_total": 176.6,
+      "ft_home": 90.0,
+      "ft_away": 86.6,
+      "ft_lean": "OVER",
+      "pick": "1H STRONG OVER (82.5)"
     }
   ]
 }
