@@ -104,7 +104,7 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
             games_list = payload if isinstance(payload, list) else payload.get("data") or payload.get("games") or []
             upcoming = []
             for g in games_list:
-            played = g.get("played")
+                played = g.get("played")
             home_score = g.get("homeScore")
             away_score = g.get("awayScore")
             is_played = g.get("isPlayed")
