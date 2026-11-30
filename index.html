@@ -65,11 +65,12 @@
             <span class="badge">${c.league}</span>
             <span class="badge ${c.confidence}">CONF: ${c.confidence}</span>
           </div>
-          <div class="match">${c.home} vs ${c.away}</div>
-          <div class="row">
-            <span>1H Total: <strong>${c.h1_total}</strong> (${c.h1_home} / ${c.h1_away})</span>
-            <span class="pill ${c.h1_lean}">${c.h1_lean}</span>
-          </div>
+                  <div class="match">${c.home_team} vs ${c.away_team}</div>
+        <div class="row">
+          <span>1H Proj: <strong>${c.proj_1h}</strong> (Line: ${c.line_1h})</span>
+          <span class="pill ${c.signal}">${c.signal}</span>
+        </div>
+        
           <div class="row">
             <span>FT Total: <strong>${c.ft_total}</strong> (${c.ft_home} / ${c.ft_away})</span>
             <span class="pill ${c.ft_lean}">${c.ft_lean}</span>
