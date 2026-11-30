@@ -103,7 +103,8 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
             payload = resp.json()
             games_list = payload if isinstance(payload, list) else payload.get("data") or payload.get("games") or []
             print("DEBUG_GAME_KEYS:", list(games_list[0].keys()) if games_list and isinstance(games_list[0], dict) else type(games_list))
-
+            print("DEBUG_URL_STATUS:", url, resp.status_code, "COUNT:", len(games_list) if isinstance(games_list, list) else type(games_list))
+            
             upcoming = []
             for g in games_list:
                 played = g.get("played")
