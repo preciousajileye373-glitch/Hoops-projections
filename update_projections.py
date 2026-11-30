@@ -190,7 +190,17 @@ def build_projections():
         else:
             signal = "PASS"
             confidence = "LOW"
+        ft_home = round(h_pts + a_all, 1)
+        ft_away = round(a_pts + h_all, 1)
+        ft_total = round(ft_home + ft_away, 1)
 
+        if signal == "PASS":
+            ft_lean = "PASS"
+            pick = f"No bet ({h_matched} vs {a_matched})"
+        else:
+            ft_lean = "OVER" if "OVER" in signal else "UNDER"
+            pick = f"1H {signal} ({round(line_1h, 1)})"
+            
         cards.append({
             "id": f"{league.lower()}-{idx}-{h_matched[:6]}-{a_matched[:6]}",
             "league": league,
@@ -203,6 +213,12 @@ def build_projections():
             "edge_1h": edge_1h,
             "signal": signal,
             "confidence": confidence,
+            "ft_total": ft_total,
+            "ft_home": ft_home,
+            "ft_away": ft_away,
+            "ft_lean": ft_lean,
+            "pick": pick,
+            
         })
 
     output = {
