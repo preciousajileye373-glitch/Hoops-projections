@@ -97,6 +97,8 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
             "Accept": "application/json",
             }
             resp = requests.get(url, headers=headers, timeout=12)
+            print("DEBUG_REQ:", url, resp.status_code)
+            
         
             if resp.status_code != 200:
                 continue
@@ -142,8 +144,10 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                     })
             if upcoming:
                 return upcoming[:12]
-        except Exception:
-            continue
+            except Exception as exc:
+        print("DEBUG_ERR:", url, repr(exc))
+        continue
+    
     return FALLBACK_SLATE
 
 
