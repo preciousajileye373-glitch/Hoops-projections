@@ -115,6 +115,11 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                 print("DEBUG_URL_STATUS:", url, resp.status_code, "COUNT:", len(games_list) if isinstance(games_list, list) else 0)
 
                 upcoming = []
+                    h_obj = {}
+                    a_obj = {}
+
+                  
+
                 for g in games_list:
                     if not isinstance(g, dict):
                         continue
