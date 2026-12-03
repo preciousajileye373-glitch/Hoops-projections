@@ -104,15 +104,15 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
         
             if resp.status_code != 200:
                 continue
-            raw_text = resp.text.strip()
+                raw_text = resp.text.strip()
+            print("DEBUG_RAW_PREFIX:", repr(raw_text[:200]))
             try:
                 payload = resp.json()
             except ValueError:
                 import xml.etree.ElementTree as ET
                 root = ET.fromstring(raw_text)
                 payload = [{child.tag: child.text for child in elem} for elem in root]
-                if not payload and root.text:
-                    print("DEBUG_RAW_PREFIX:", repr(raw_text[:200]))
+                
                     
             games_list = payload if isinstance(payload, list) else payload.get("data") or payload.get("games") or []
             print("DEBUG_GAME_KEYS:", list(games_list[0].keys()) if games_list and isinstance(games_list[0], dict) else type(games_list))
