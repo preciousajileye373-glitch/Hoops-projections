@@ -104,14 +104,14 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
         
             if resp.status_code != 200:
                 continue
-                snippet = resp.text.strip()
-            print("DEBUG_RAW_PREFIX:", repr(snippet[:200]))
             try:
                 payload = resp.json()
             except ValueError:
+                print("DEBUG_RAW_PREFIX:", repr(resp.text.strip()[:200]))
                 import xml.etree.ElementTree as ET
-                root = ET.fromstring(snippet)
+                root = ET.fromstring(resp.text.strip())
                 payload = [{child.tag: child.text for child in elem} for elem in root]
+                
                 
                 
                     
