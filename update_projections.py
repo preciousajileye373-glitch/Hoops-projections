@@ -130,8 +130,9 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                         or (home_score is not None and away_score is not None and (home_score or away_score))
                     ):
                         continue
-                        h_obj = g.get("homeTeam") or g.get("home") or {}
-                        a_obj = g.get("awayTeam") or g.get("away") or {}
+                        h_obj = g.get("local") or g.get("homeTeam") or g.get("home") or {}
+                        a_obj = g.get("road") or g.get("awayTeam") or g.get("away") or {}
+                    
                     home_name = (
                         h_obj.get("name") or h_obj.get("clubName") or h_obj.get("code")
                         if isinstance(h_obj, dict)
