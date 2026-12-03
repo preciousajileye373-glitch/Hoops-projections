@@ -119,6 +119,9 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                 
 
                 upcoming = []
+                home_name = ""
+                away_name = ""
+    
                 h_obj = {}
                 a_obj = {}
 
