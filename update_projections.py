@@ -83,89 +83,63 @@ def load_bundle_and_history():
     teams = sorted({str(t).upper().strip() for t in teams if str(t).strip()})
     return model, features, normalized_hist, teams
 
-
-def fetch_upcoming_euroleague_games(seasoncode="E2026"):
-    """Attempt to pull upcoming unplayed EuroLeague fixtures from public schedule feed."""
+    def fetch_upcoming_euroleague_games(seasoncode="E2026"):
+        """Attempt to pull upcoming unplayed Euroleague fixtures from public schedule feed."""
         urls = [
-        f"https://api-live.euroleague.net/v2/competitions/E/seasons/{seasoncode}/games",
-        f"https://api-live.euroleague.net/v2/games?seasonCode={seasoncode}",
+            f"https://api-live.euroleague.net/v2/competitions/E/seasons/{seasoncode}/games",
+            f"https://api-live.euroleague.net/v2/games?seasonCode={seasoncode}",
         ]
 
-          
-
-
         for url in urls:
-            
-        try:
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                "Accept": "application/json, text/plain, */*",
-                "Accept-Language": "en-US,en;q=0.9",
-                        }
-            
-            resp = requests.get(url, headers=headers, timeout=12)
-            print("DEBUG_REQ:", url, resp.status_code)
-            
-        
-            if resp.status_code != 200:
-                continue
             try:
-                payload = resp.json()
-            except ValueError:
-                print("DEBUG_RAW_PREFIX:", repr(resp.text.strip()[:200]))
-                import xml.etree.ElementTree as ET
-                root = ET.fromstring(resp.text.strip())
-                payload = [{child.tag: child.text for child in elem} for elem in root]
-                
-                
-                
-                    
-            games_list = payload if isinstance(payload, list) else payload.get("data") or payload.get("games") or []
-            print("DEBUG_GAME_KEYS:", list(games_list[0].keys()) if games_list and isinstance(games_list[0], dict) else type(games_list))
-            print("DEBUG_URL_STATUS:", url, resp.status_code, "COUNT:", len(games_list) if isinstance(games_list, list) else type(games_list))
-            
-            upcoming = []
-            for g in games_list:
-                played = g.get("played")
-            home_score = g.get("homeScore")
-            away_score = g.get("awayScore")
-            is_played = g.get("isPlayed")
-            status = str(g.get("status") or "").lower()
-            if (
-                played is True
-                or is_played is True
-                or status in {"played", "finished", "final", "closed"}
-                or (home_score is not None and away_score is not None and (home_score or away_score))
-            ):
-                continue
-                
+                headers = {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "Accept": "application/json, text/plain, */*",
+                    "Accept-Language": "en-US,en;q=0.9",
+                }
+                resp = requests.get(url, headers=headers, timeout=12)
+                print("DEBUG_REQ:", url, resp.status_code)
 
-                home = (
-                    g.get("homeTeam", {}).get("name")
-                    if isinstance(g.get("homeTeam"), dict)
-                    else g.get("homeTeam") or g.get("hometeam") or g.get("home") or ""
-                )
-                away = (
-                    g.get("awayTeam", {}).get("name")
-                    if isinstance(g.get("awayTeam"), dict)
-                    else g.get("awayTeam") or g.get("awayteam") or g.get("away") or ""
-                )
-                tipoff = g.get("date") or g.get("utcDate") or g.get("startDate") or ""
-                if home and away:
-                    upcoming.append({
-                        "league": "EUROLEAGUE",
-                        "home": str(home).upper().strip(),
-                        "away": str(away).upper().strip(),
-                        "tipoff_utc": str(tipoff),
-                        "line_1h": 82.5,
-                    })
-            if upcoming:
-                return upcoming[:12]
-        except Exception as exc:
-                print("DEBUG_ERR:", url, repr(exc))
-                continue
-    
-    return FALLBACK_SLATE
+                if resp.status_code != 200:
+                    continue
+
+                try:
+                    payload = resp.json()
+                except ValueError:
+                    print("DEBUG_RAW_PREFIX:", repr(resp.text.strip()[:200]))
+                    import xml.etree.ElementTree as ET
+                    root = ET.fromstring(resp.text.strip())
+                    payload = [{child.tag: child.text for child in elem} for elem in root]
+
+                games_list = payload if isinstance(payload, list) else payload.get("data") or payload.get("games") or []
+                print("DEBUG_GAME_KEYS:", list(games_list[0].keys()) if games_list and isinstance(games_list[0], dict) else type(games_list))
+                print("DEBUG_URL_STATUS:", url, resp.status_code, "COUNT:", len(games_list) if isinstance(games_list, list) else 0)
+
+                upcoming = []
+                for g in games_list:
+                    if not isinstance(g, dict):
+                        continue
+                    played = g.get("played")
+                    home_score = g.get("homeScore")
+                    away_score = g.get("awayScore")
+                    is_played = g.get("isPlayed")
+                    status = str(g.get("status") or "").lower()
+                    if (
+                        played is True
+                        or is_played is True
+                        or status in {"played", "finished", "final", "closed"}
+                        or (home_score is not None and away_score is not None and (home_score or away_score))
+                    ):
+                        continue
+                    upcoming.append(g)
+
+                if upcoming:
+                    return upcoming
+            except Exception as exc:
+                print("DEBUG_FETCH_ERR:", url, exc)
+
+        return []
+                
 
 
 def match_team_name(query_name, known_teams, hist):
