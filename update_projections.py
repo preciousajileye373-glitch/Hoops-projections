@@ -142,6 +142,8 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                         or status in {"played", "finished", "final", "closed"}
                         or (home_score is not None and away_score is not None and (home_score or away_score))
                     ):
+                        print("DEBUG_SKIP:", played, is_played, status, home_score, away_score, g.get("date"))
+                        
                         continue
                         h_obj = g.get("local") or g.get("homeTeam") or g.get("home") or {}
                         a_obj = g.get("road") or g.get("awayTeam") or g.get("away") or {}
