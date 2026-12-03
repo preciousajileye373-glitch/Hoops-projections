@@ -145,8 +145,8 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
             if upcoming:
                 return upcoming[:12]
         except Exception as exc:
-        print("DEBUG_ERR:", url, repr(exc))
-        continue
+                print("DEBUG_ERR:", url, repr(exc))
+                continue
     
     return FALLBACK_SLATE
 
