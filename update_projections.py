@@ -114,6 +114,8 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                 print("DEBUG_GAME_KEYS:", list(games_list[0].keys()) if games_list and isinstance(games_list[0], dict) else type(games_list))
                 print("DEBUG_URL_STATUS:", url, resp.status_code, "COUNT:", len(games_list) if isinstance(games_list, list) else 0)
                 print("DEBUG_GAMES_LIST_TYPE:", type(games_list), "LEN:", len(games_list) if isinstance(games_list, (list, dict, str)) else "N/A")
+                if games_list: print("DEBUG_FIRST_GAME:", games_list[0].get("played"), games_list[0].get("status"), games_list[0].get("local"), games_list[0].get("road"))
+                    
                 
 
                 upcoming = []
