@@ -130,7 +130,29 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                         or (home_score is not None and away_score is not None and (home_score or away_score))
                     ):
                         continue
-                    upcoming.append(g)
+                                        h_obj = g.get("homeTeam") or g.get("home") or {}
+                    a_obj = g.get("awayTeam") or g.get("away") or {}
+                    home_name = (
+                        h_obj.get("name") or h_obj.get("clubName") or h_obj.get("code")
+                        if isinstance(h_obj, dict)
+                        else h_obj
+                    )
+                    away_name = (
+                        a_obj.get("name") or a_obj.get("clubName") or a_obj.get("code")
+                        if isinstance(a_obj, dict)
+                        else a_obj
+                    )
+                    if not home_name or not away_name:
+                        continue
+                    tipoff = g.get("date") or g.get("startDate") or g.get("utcDate") or ""
+                    upcoming.append({
+                        "league": "EUROLEAGUE",
+                        "home": str(home_name).strip(),
+                        "away": str(away_name).strip(),
+                        "tipoff_utc": str(tipoff),
+                        "line_1h": 82.5,
+                    })
+                    
 
                 if upcoming:
                     return upcoming
