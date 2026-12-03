@@ -82,8 +82,7 @@ def load_bundle_and_history():
 
     teams = sorted({str(t).upper().strip() for t in teams if str(t).strip()})
     return model, features, normalized_hist, teams
-
-    def fetch_upcoming_euroleague_games(seasoncode="E2026"):
+def fetch_upcoming_euroleague_games(seasoncode="E2026"):
         """Attempt to pull upcoming unplayed Euroleague fixtures from public schedule feed."""
         urls = [
             f"https://api-live.euroleague.net/v2/competitions/E/seasons/{seasoncode}/games",
