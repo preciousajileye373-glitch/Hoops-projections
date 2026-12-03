@@ -123,6 +123,7 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                 for g in games_list:
                     if not isinstance(g, dict):
                         continue
+                        print("DEBUG_GAME_SAMPLE:", g.get("played"), g.get("isPlayed"), g.get("status"), g.get("local"), g.get("road"))
                     played = g.get("played")
                     home_score = g.get("homeScore")
                     away_score = g.get("awayScore")
