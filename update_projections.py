@@ -86,10 +86,12 @@ def load_bundle_and_history():
 
 def fetch_upcoming_euroleague_games(seasoncode="E2026"):
     """Attempt to pull upcoming unplayed EuroLeague fixtures from public schedule feed."""
-    urls = [
-        f"https://api-live.euroleague.net/v2/games?seasonCode={seasoncode}",
-        f"https://live.euroleague.net/api/Games?seasoncode={seasoncode}",
-    ]
+        urls = [
+            f"https://api-live.euroleague.net/v2/competitions/E/seasons/{seasoncode}/games",
+            f"https://api-live.euroleague.net/v2/games?seasonCode={seasoncode}",
+        ]
+
+
     for url in urls:
         try:
             headers = {
