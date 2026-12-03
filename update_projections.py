@@ -169,7 +169,8 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                         "line_1h": 82.5,
                     })
                     
-
+                print("DEBUG_UPCOMING_LEN:", len(upcoming))
+                
                 if upcoming:
                     return upcoming
             except Exception as exc:
