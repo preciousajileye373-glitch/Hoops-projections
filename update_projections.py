@@ -142,17 +142,17 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                         continue
                         h_obj = g.get("local") or g.get("homeTeam") or g.get("home") or {}
                         a_obj = g.get("road") or g.get("awayTeam") or g.get("away") or {}
-                    
-                    home_name = (
-                        h_obj.get("name") or h_obj.get("clubName") or h_obj.get("code")
-                        if isinstance(h_obj, dict)
-                        else h_obj
-                    )
-                    away_name = (
-                        a_obj.get("name") or a_obj.get("clubName") or a_obj.get("code")
-                        if isinstance(a_obj, dict)
-                        else a_obj
-                    )
+                    h_club = h_obj.get("club") if isinstance(h_obj, dict) and isinstance(h_obj.get("club"), dict) else {}
+     a_club = a_obj.get("club") if isinstance(a_obj, dict) and isinstance(a_obj.get("club"), dict) else {}
+     home_name = (
+         h_club.get("name") or h_club.get("abbreviatedName") or h_club.get("code")
+         or (h_obj.get("name") or h_obj.get("clubName") or h_obj.get("code") if isinstance(h_obj, dict) else h_obj)
+     )
+     away_name = (
+         a_club.get("name") or a_club.get("abbreviatedName") or a_club.get("code")
+         or (a_obj.get("name") or a_obj.get("clubName") or a_obj.get("code") if isinstance(a_obj, dict) else a_obj)
+     )
+
                     if not home_name or not away_name:
                         continue
                     tipoff = g.get("date") or g.get("startDate") or g.get("utcDate") or ""
