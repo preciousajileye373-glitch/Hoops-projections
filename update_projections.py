@@ -125,6 +125,9 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                 h_obj = {}
                 a_obj = {}
                 print("DEBUG_UNPLAYED_COUNT:", sum(1 for x in games_list if isinstance(x, dict) and not x.get("played")))
+                first_unplayed = next((x for x in games_list if isinstance(x, dict) and not x.get("played")), None)
+                print("DEBUG_FIRST_UNPLAYED:", first_unplayed)
+            
                 
 
                   
