@@ -163,7 +163,9 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
 
                     if not played:
                         print("DEBUG_UNPLAYED_NAMES:", repr(home_name), repr(away_name))
-                        
+                    if not played:
+                        print("DEBUG_CLUB_CHECK:", type(h_obj), type(h_club), h_club)
+
 
                     if not home_name or not away_name:
                         continue
