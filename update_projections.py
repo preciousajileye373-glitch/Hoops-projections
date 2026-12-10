@@ -197,7 +197,7 @@ def build_projections():
 
 for idx, game in enumerate(slate, start=1):
     tipoff_str = str(game.get("tipoff_utc") or "").strip()
- if tipoff_str:
+    if tipoff_str:
             try:
                 dt = datetime.fromisoformat(tipoff_str.replace("Z", "+00:00"))
                 if dt.tzinfo is None:
@@ -212,6 +212,7 @@ for idx, game in enumerate(slate, start=1):
         a_matched = match_team_name(game["away"], teams, hist)
         if not h_matched or not a_matched or h_matched == a_matched:
             continue
+            
             
 
         h_pts, h_all, h_pac = compute_l5_features(h_matched, hist)
