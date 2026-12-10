@@ -157,14 +157,9 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                         a_obj = g.get("road") or g.get("awayTeam") or g.get("away") or {}
                         h_club = h_obj.get("club") if isinstance(h_obj, dict) and isinstance(h_obj.get("club"), dict) else {}
                         a_club = a_obj.get("club") if isinstance(a_obj, dict) and isinstance(a_obj.get("club"), dict) else {}
-                        home_name = (
-         h_club.get("name") or h_club.get("abbreviatedName") or h_club.get("code")
-         or (h_obj.get("name") or h_obj.get("clubName") or h_obj.get("code") if isinstance(h_obj, dict) else h_obj)
-     )
-                        away_name = (
-         a_club.get("name") or a_club.get("abbreviatedName") or a_club.get("code")
-         or (a_obj.get("name") or a_obj.get("clubName") or a_obj.get("code") if isinstance(a_obj, dict) else a_obj)
-     )
+                        home_name = h_club.get("name") or h_club.get("abbreviatedName") or (h_obj.get("name") if isinstance(h_obj, dict) else "")
+                        away_name = a_club.get("name") or a_club.get("abbreviatedName") or (a_obj.get("name") if isinstance(a_obj, dict) else "")
+                        
 
                     if not played:
                         print("DEBUG_UNPLAYED_NAMES:", repr(home_name), repr(away_name))
