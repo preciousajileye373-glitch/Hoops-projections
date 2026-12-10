@@ -166,7 +166,9 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
          or (a_obj.get("name") or a_obj.get("clubName") or a_obj.get("code") if isinstance(a_obj, dict) else a_obj)
      )
 
-                    
+                    if not played:
+                        print("DEBUG_UNPLAYED_NAMES:", repr(home_name), repr(away_name))
+                        
 
                     if not home_name or not away_name:
                         continue
