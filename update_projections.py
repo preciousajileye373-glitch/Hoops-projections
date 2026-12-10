@@ -203,7 +203,7 @@ def build_projections():
                     if dt.tzinfo is None:
                         dt = dt.replace(tzinfo=timezone.utc)
                     now_utc = datetime.now(timezone.utc)
-                    if dt < now_utc or dt > now_utc + timedelta(days=7):
+                    if dt < now_utc or dt > now_utc + timedelta(days=3):
                         continue
                 except ValueError:
                     pass
