@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import joblib
 import numpy as np
 import pandas as pd
@@ -199,13 +199,15 @@ def build_projections():
         tipoff_str = str(game.get("tipoff_utc") or "").strip()
         if tipoff_str:
             try:
-                dt = datetime.fromisoformat(tipoff_str.replace("Z", "+00:00"))
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                if dt < datetime.now(timezone.utc):
-                    continue
-            except ValueError:
-                pass
+            dt = datetime.fromisoformat(tipoff_str.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            now_utc = datetime.now(timezone.utc)
+            if dt < now_utc or dt > now_utc + timedelta(days=7):
+                continue
+        except ValueError:
+            pass
+            
 
         league = game.get("league", "EUROULEAGUE").upper().strip()
         h_matched = match_team_name(game["home"], teams, hist)
