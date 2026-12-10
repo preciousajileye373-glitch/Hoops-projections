@@ -149,7 +149,7 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                     ):
                         print("DEBUG_SKIP:", played, is_played, status, home_score, away_score, g.get("date"))
                         if not played:
-                        print("DEBUG_UNPLAYED_SKIP:", g.get("gameCode"), status, home_score, away_score, g.get("date"))
+                            print("DEBUG_UNPLAYED_SKIP:", g.get("gameCode"), status, home_score, away_score, g.get("date"))
                     
                         
                         continue
