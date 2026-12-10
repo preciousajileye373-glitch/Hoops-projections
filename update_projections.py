@@ -195,9 +195,9 @@ def build_projections():
     slate = fetch_upcoming_euroleague_games()
     cards = []
 
-for idx, game in enumerate(slate, start=1):
-    tipoff_str = str(game.get("tipoff_utc") or "").strip()
-    if tipoff_str:
+    for idx, game in enumerate(slate, start=1):
+        tipoff_str = str(game.get("tipoff_utc") or "").strip()
+        if tipoff_str:
             try:
                 dt = datetime.fromisoformat(tipoff_str.replace("Z", "+00:00"))
                 if dt.tzinfo is None:
@@ -212,6 +212,7 @@ for idx, game in enumerate(slate, start=1):
         a_matched = match_team_name(game["away"], teams, hist)
         if not h_matched or not a_matched or h_matched == a_matched:
             continue
+            
             
             
 
