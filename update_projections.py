@@ -83,113 +83,75 @@ def load_bundle_and_history():
     teams = sorted({str(t).upper().strip() for t in teams if str(t).strip()})
     return model, features, normalized_hist, teams
 def fetch_upcoming_euroleague_games(seasoncode="E2026"):
-        """Attempt to pull upcoming unplayed Euroleague fixtures from public schedule feed."""
-        urls = [
-            f"https://api-live.euroleague.net/v2/competitions/E/seasons/{seasoncode}/games",
-            f"https://api-live.euroleague.net/v2/games?seasonCode={seasoncode}",
-        ]
+    urls = [
+        f"https://api-live.euroleague.net/v2/competitions/E/seasons/{seasoncode}/games",
+        f"https://api-live.euroleague.net/v2/games?seasonCode={seasoncode}",
+    ]
+    for url in urls:
+        try:
+            resp = requests.get(url, timeout=20)
+            if resp.status_code != 200:
+                continue
+            data = resp.json()
+            games = data.get("data", data) if isinstance(data, dict) else data
+            if not isinstance(games, list):
+                continue
 
-        for url in urls:
-            try:
-                headers = {
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                    "Accept": "application/json, text/plain, */*",
-                    "Accept-Language": "en-US,en;q=0.9",
-                }
-                resp = requests.get(url, headers=headers, timeout=12)
-                print("DEBUG_REQ:", url, resp.status_code)
-
-                if resp.status_code != 200:
+            upcoming = []
+            for g in games:
+                if not isinstance(g, dict):
+                    continue
+                played = g.get("played")
+                is_played = g.get("isPlayed")
+                status = str(g.get("status") or "").lower()
+                home_score = g.get("homeScore")
+                away_score = g.get("awayScore")
+                if (
+                    played is True
+                    or is_played is True
+                    or status in {"played", "finished", "final", "closed"}
+                    or (home_score is not None and away_score is not None)
+                ):
                     continue
 
-                try:
-                    payload = resp.json()
-                except ValueError:
-                    print("DEBUG_RAW_PREFIX:", repr(resp.text.strip()[:200]))
-                    import xml.etree.ElementTree as ET
-                    root = ET.fromstring(resp.text.strip())
-                    payload = [{child.tag: child.text for child in elem} for elem in root]
+                h_obj = g.get("local") or g.get("homeTeam") or g.get("home") or {}
+                a_obj = g.get("road") or g.get("awayTeam") or g.get("away") or {}
+                h_club = h_obj.get("club") if isinstance(h_obj, dict) else {}
+                a_club = a_obj.get("club") if isinstance(a_obj, dict) else {}
 
-                games_list = payload if isinstance(payload, list) else payload.get("data") or payload.get("games") or []
-                print("DEBUG_GAME_KEYS:", list(games_list[0].keys()) if games_list and isinstance(games_list[0], dict) else type(games_list))
-                print("DEBUG_URL_STATUS:", url, resp.status_code, "COUNT:", len(games_list) if isinstance(games_list, list) else 0)
-                print("DEBUG_GAMES_LIST_TYPE:", type(games_list), "LEN:", len(games_list) if isinstance(games_list, (list, dict, str)) else "N/A")
-                if games_list: print("DEBUG_FIRST_GAME:", games_list[0].get("played"), games_list[0].get("status"), games_list[0].get("local"), games_list[0].get("road"))
-                    
-                
+                home_name = (
+                    (h_club.get("name") or h_club.get("abbreviatedName") or "")
+                    if isinstance(h_club, dict)
+                    else ""
+                )
+                away_name = (
+                    (a_club.get("name") or a_club.get("abbreviatedName") or "")
+                    if isinstance(a_club, dict)
+                    else ""
+                )
 
-                upcoming = []
-                home_name = ""
-                away_name = ""
-    
-                h_obj = {}
-                a_obj = {}
-                print("DEBUG_UNPLAYED_COUNT:", sum(1 for x in games_list if isinstance(x, dict) and not x.get("played")))
-                first_unplayed = next((x for x in games_list if isinstance(x, dict) and not x.get("played")), None)
-                print("DEBUG_FIRST_UNPLAYED:", first_unplayed)
-            
-                
+                if not home_name or not away_name:
+                    continue
 
-                  
-
-                for g in games_list:
-                    if not isinstance(g, dict):
-                        continue
-                        print("DEBUG_GAME_SAMPLE:", g.get("played"), g.get("isPlayed"), g.get("status"), g.get("local"), g.get("road"))
-                    played = g.get("played")
-                    home_score = g.get("homeScore")
-                    away_score = g.get("awayScore")
-                    is_played = g.get("isPlayed")
-                    status = str(g.get("status") or "").lower()
-                    if (
-                        played is True
-                        or is_played is True
-                        or status in {"played", "finished", "final", "closed"}
-                        or (home_score is not None and away_score is not None and (home_score or away_score))
-                    ):
-                        print("DEBUG_SKIP:", played, is_played, status, home_score, away_score, g.get("date"))
-                        if not played:
-                            print("DEBUG_UNPLAYED_SKIP:", g.get("gameCode"), status, home_score, away_score, g.get("date"))
-                    
-                        
-                        continue
-                        h_obj = g.get("local") or {}
-                        a_obj = g.get("road") or {}
-                        h_club = h_obj.get("club") if isinstance(h_obj, dict) else {}
-                        a_club = a_obj.get("club") if isinstance(a_obj, dict) else {}
-                        home_name = h_club.get("name", "") if isinstance(h_club, dict) else ""
-                        away_name = a_club.get("name", "") if isinstance(a_club, dict) else ""
-                
-                        
-
-                    if not played:
-                        print("DEBUG_UNPLAYED_NAMES:", repr(home_name), repr(away_name))
-                    if not played:
-                        print("DEBUG_CLUB_CHECK:", type(h_obj), type(h_club), h_club)
-
-
-                    if not home_name or not away_name:
-                        continue
-                    tipoff = g.get("date") or g.get("startDate") or g.get("utcDate") or ""
-                    if not played:
-                        print("DEBUG_UNPLAYED_REACHED_END:", g.get("gameCode"), home_name, away_name)
-                    
-                    upcoming.append({
-                        "league": "EUROLEAGUE",
+                tipoff = g.get("date") or g.get("startDate") or g.get("utcDate") or ""
+                upcoming.append(
+                    {
+                        "league": "EUROULEAGUE",
                         "home": str(home_name).strip(),
                         "away": str(away_name).strip(),
                         "tipoff_utc": str(tipoff),
                         "line_1h": 82.5,
-                    })
-                    
-                print("DEBUG_UPCOMING_LEN:", len(upcoming))
-                
-                if upcoming:
-                    return upcoming
-            except Exception as exc:
-                print("DEBUG_FETCH_ERR:", url, exc)
+                    }
+                )
 
-        return []
+            print("DEBUG_UPCOMING_LEN:", len(upcoming))
+            return upcoming
+        except Exception as e:
+            print("DEBUG_FETCH_ERR:", url, e)
+            continue
+
+    return []
+    
                 
 
 
