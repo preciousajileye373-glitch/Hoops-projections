@@ -171,6 +171,9 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                     if not home_name or not away_name:
                         continue
                     tipoff = g.get("date") or g.get("startDate") or g.get("utcDate") or ""
+                    if not played:
+                        print("DEBUG_UNPLAYED_REACHED_END:", g.get("gameCode"), home_name, away_name)
+                    
                     upcoming.append({
                         "league": "EUROLEAGUE",
                         "home": str(home_name).strip(),
