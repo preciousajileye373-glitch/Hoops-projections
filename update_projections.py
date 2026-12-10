@@ -198,7 +198,7 @@ def build_projections():
     for idx, game in enumerate(slate, start=1):
         tipoff_str = str(game.get("tipoff_utc") or "").strip()
         if tipoff_str:
-            try:
+                    try:
             dt = datetime.fromisoformat(tipoff_str.replace("Z", "+00:00"))
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=timezone.utc)
@@ -207,6 +207,7 @@ def build_projections():
                 continue
         except ValueError:
             pass
+            
             
 
         league = game.get("league", "EUROULEAGUE").upper().strip()
