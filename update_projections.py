@@ -133,19 +133,34 @@ def fetch_upcoming_euroleague_games(seasoncode="E2026"):
                 if not home_name or not away_name:
                     continue
 
-                tipoff = g.get("date") or g.get("startDate") or g.get("utcDate") or ""
+                tipoff_raw = g.get("date") or g.get("startDate") or g.get("utcDate") or ""
+                tipoff_str = str(tipoff_raw).strip()
+
+                dt = None
+                if tipoff_str:
+                    try:
+                        dt = datetime.fromisoformat(tipoff_str.replace("Z", "+00:00"))
+                        if dt.tzinfo is None:
+                            dt = dt.replace(tzinfo=timezone.utc)
+                        if dt < datetime.now(timezone.utc):
+                            continue
+                    except ValueError:
+                        dt = None
+
                 upcoming.append(
                     {
                         "league": "EUROULEAGUE",
                         "home": str(home_name).strip(),
                         "away": str(away_name).strip(),
-                        "tipoff_utc": str(tipoff),
+                        "tipoff_utc": dt.isoformat() if dt else tipoff_str,
                         "line_1h": 82.5,
                     }
                 )
 
+            upcoming.sort(key=lambda item: item.get("tipoff_utc") or "9999")
             print("DEBUG_UPCOMING_LEN:", len(upcoming))
             return upcoming
+            
         except Exception as e:
             print("DEBUG_FETCH_ERR:", url, e)
             continue
