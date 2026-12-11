@@ -225,9 +225,16 @@
         return;
       }
 
-                const list = hoopCards.filter(
-        c => String(c.league || "").trim().toUpperCase() === currentLeague
+                      const normalizeLg = val =>
+        String(val || "")
+          .trim()
+          .toUpperCase()
+          .replace(/EUROULEAGUE/g, "EUROLEAGUE");
+
+      const list = hoopCards.filter(
+        c => normalizeLg(c.league) === normalizeLg(currentLeague)
       );
+      
             if (!list.length) {
         const leaguesFound = [...new Set(hoopCards.map(x => String(x.league || "")))].join(", ") || "none";
         box.innerHTML = `<div class="card">No upcoming games queued for [${currentLeague}] (loaded: ${hoopCards.length}, leagues: [${leaguesFound}]).</div>`;
