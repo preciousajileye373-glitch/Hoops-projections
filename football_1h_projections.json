@@ -1,0 +1,92 @@
+[
+  {
+    "competition": "Premier League",
+    "date": "2026-12-12",
+    "home": "Manchester City",
+    "away": "Chelsea",
+    "exp_1h_home_goals": 0.7,
+    "exp_1h_away_goals": 0.58,
+    "ht_draw_prob": 43.0
+  },
+  {
+    "competition": "Premier League",
+    "date": "2026-12-12",
+    "home": "Fulham",
+    "away": "Brentford",
+    "exp_1h_home_goals": 0.99,
+    "exp_1h_away_goals": 1.35,
+    "ht_draw_prob": 30.5
+  },
+  {
+    "competition": "La Liga",
+    "date": "2026-12-12",
+    "home": "Villarreal",
+    "away": "Rayo Vallecano",
+    "exp_1h_home_goals": 0.49,
+    "exp_1h_away_goals": 0.51,
+    "ht_draw_prob": 48.8
+  },
+  {
+    "competition": "Serie A",
+    "date": "2026-12-13",
+    "home": "Napoli",
+    "away": "AC Milan",
+    "exp_1h_home_goals": 0.55,
+    "exp_1h_away_goals": 0.51,
+    "ht_draw_prob": 47.4
+  },
+  {
+    "competition": "Bundesliga",
+    "date": "2026-12-12",
+    "home": "Borussia Dortmund",
+    "away": "Augsburg",
+    "exp_1h_home_goals": 1.21,
+    "exp_1h_away_goals": 1.48,
+    "ht_draw_prob": 28.4
+  },
+  {
+    "competition": "Ligue 1",
+    "date": "2026-12-12",
+    "home": "Nice",
+    "away": "Lens",
+    "exp_1h_home_goals": 1.51,
+    "exp_1h_away_goals": 1.38,
+    "ht_draw_prob": 27.4
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Atalanta",
+    "away": "Mj\u00e4llby AIF",
+    "exp_1h_home_goals": 1.22,
+    "exp_1h_away_goals": 0.89,
+    "ht_draw_prob": 32.4
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Panathinaikos",
+    "away": "Brighton",
+    "exp_1h_home_goals": 0.65,
+    "exp_1h_away_goals": 0.43,
+    "ht_draw_prob": 46.5
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Monaco",
+    "away": "Lincoln Red Imps",
+    "exp_1h_home_goals": 0.85,
+    "exp_1h_away_goals": 0.51,
+    "ht_draw_prob": 40.6
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Ajax",
+    "away": "Getafe",
+    "exp_1h_home_goals": 0.97,
+    "exp_1h_away_goals": 0.0,
+    "ht_draw_prob": 37.9
+  }
+]
