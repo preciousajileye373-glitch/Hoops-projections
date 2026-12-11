@@ -1,9 +1,11 @@
+import datetime
 import json
 import math
-import os
+import urllib.request
 import pandas as pd
 
-LEAGUES = {
+# Historical 2026/27 CSVs for 1H goal ratings (Free, no key)
+HISTORICAL_LEAGUES = {
     "Premier League": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
     "La Liga": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
     "Serie A": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -11,7 +13,18 @@ LEAGUES = {
     "Ligue 1": "https://www.football-data.co.uk/mmz4281/2627/F1.csv",
 }
 
-# Slight 1H baseline adjustments by competition
+# Free ESPN scoreboard endpoints for upcoming fixtures (No API key)
+FIXTURE_SOURCES = {
+    "Premier League": "eng.1",
+    "La Liga": "esp.1",
+    "Serie A": "ita.1",
+    "Bundesliga": "ger.1",
+    "Ligue 1": "fra.1",
+    "Champions League": "uefa.champions",
+    "Europa League": "uefa.europa",
+    "Conference League": "uefa.europa.conf",
+}
+
 COMPETITION_FACTORS = {
     "Premier League": 1.00,
     "La Liga": 1.00,
@@ -23,13 +36,75 @@ COMPETITION_FACTORS = {
     "Conference League": 0.99,
 }
 
-# Common name variations between fixture lists and CSVs
+# Only keep matches at or above this 1H Draw % threshold
+MIN_DRAW_PROB = 42.0
+
 TEAM_ALIASES = {
-    "Brighton and Hove Albion": "Brighton",
     "Brighton & Hove Albion": "Brighton",
-    "SC Freiburg": "Freiburg",
-    "AS Monaco": "Monaco",
+    "Brighton and Hove Albion": "Brighton",
+    "Manchester United": "Man United",
+    "Manchester City": "Man City",
+    "Newcastle United": "Newcastle",
+    "Nottingham Forest": "Nott'm Forest",
+    "Tottenham Hotspur": "Tottenham",
+    "West Ham United": "West Ham",
+    "Wolverhampton Wanderers": "Wolves",
+    "AFC Bournemouth": "Bournemouth",
+    "Leeds United": "Leeds",
+    "Leicester City": "Leicester",
+    "Ipswich Town": "Ipswich",
     "Atalanta BC": "Atalanta",
+    "AC Milan": "Milan",
+    "Inter Milan": "Inter",
+    "Internazionale": "Inter",
+    "AS Roma": "Roma",
+    "SS Lazio": "Lazio",
+    "Hellas Verona": "Verona",
+    "Atlético Madrid": "Ath Madrid",
+    "Atletico Madrid": "Ath Madrid",
+    "Athletic Club": "Ath Bilbao",
+    "Athletic Bilbao": "Ath Bilbao",
+    "Real Betis": "Betis",
+    "Real Sociedad": "Sociedad",
+    "Celta Vigo": "Celta",
+    "Rayo Vallecano": "Vallecano",
+    "Deportivo Alavés": "Alaves",
+    "RCD Espanyol": "Espanol",
+    "RCD Mallorca": "Mallorca",
+    "Bayern Munich": "Bayern Munich",
+    "Borussia Dortmund": "Dortmund",
+    "Bayer Leverkusen": "Leverkusen",
+    "RB Leipzig": "RB Leipzig",
+    "Eintracht Frankfurt": "Ein Frankfurt",
+    "VfB Stuttgart": "Stuttgart",
+    "SC Freiburg": "Freiburg",
+    "Borussia Mönchengladbach": "M'gladbach",
+    "VfL Wolfsburg": "Wolfsburg",
+    "1. FSV Mainz 05": "Mainz",
+    "FC Augsburg": "Augsburg",
+    "1. FC Union Berlin": "Union Berlin",
+    "SV Werder Bremen": "Werder Bremen",
+    "TSG Hoffenheim": "Hoffenheim",
+    "1. FC Heidenheim 1846": "Heidenheim",
+    "FC St. Pauli": "St Pauli",
+    "Paris Saint-Germain": "Paris SG",
+    "Olympique de Marseille": "Marseille",
+    "Olympique Lyonnais": "Lyon",
+    "AS Monaco": "Monaco",
+    "LOSC Lille": "Lille",
+    "OGC Nice": "Nice",
+    "RC Lens": "Lens",
+    "Stade Rennais": "Rennes",
+    "Stade Brestois 29": "Brest",
+    "RC Strasbourg Alsace": "Strasbourg",
+    "FC Nantes": "Nantes",
+    "Toulouse FC": "Toulouse",
+    "AJ Auxerre": "Auxerre",
+    "Angers SCO": "Angers",
+    "Le Havre AC": "Le Havre",
+    "AS Saint-Étienne": "St Etienne",
+    "Montpellier HSC": "Montpellier",
+    "Stade de Reims": "Reims",
 }
 
 
@@ -57,7 +132,7 @@ def build_ratings():
     team_stats = {}
     league_averages = {}
 
-    for league_name, url in LEAGUES.items():
+    for league_name, url in HISTORICAL_LEAGUES.items():
         df = pd.read_csv(url)
         df = df.dropna(subset=["HomeTeam", "AwayTeam", "HTHG", "HTAG"])
 
@@ -89,21 +164,64 @@ def build_ratings():
 
     overall_home_1h = sum(v["avg_home_1h"] for v in league_averages.values()) / len(league_averages)
     overall_away_1h = sum(v["avg_away_1h"] for v in league_averages.values()) / len(league_averages)
-
     return team_stats, overall_home_1h, overall_away_1h
 
 
-def predict_fixtures(team_stats, base_home_1h, base_away_1h):
-    if not os.path.exists("fixtures.json"):
-        print("No fixtures.json found yet; skipping match projections.")
-        return []
+def fetch_upcoming_fixtures(days_ahead=7):
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    end_date = today + datetime.timedelta(days=days_ahead)
+    date_range = f"{today.strftime('%Y%m%d')}-{end_date.strftime('%Y%m%d')}"
 
-    with open("fixtures.json", "r") as f:
-        fixtures = json.load(f)
+    fixtures = []
+    for comp_name, slug in FIXTURE_SOURCES.items():
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date_range}&limit=100"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except Exception as e:
+            print(f"Warning: could not fetch {comp_name}: {e}")
+            continue
 
-    projections = []
+        for event in data.get("events", []):
+            status = event.get("status", {}).get("type", {}).get("state", "")
+            if status != "pre":
+                continue
+
+            competitions = event.get("competitions", [])
+            if not competitions:
+                continue
+
+            competitors = competitions[0].get("competitors", [])
+            home_team = ""
+            away_team = ""
+            for c in competitors:
+                if c.get("homeAway") == "home":
+                    home_team = c.get("team", {}).get("displayName", "")
+                elif c.get("homeAway") == "away":
+                    away_team = c.get("team", {}).get("displayName", "")
+
+            if home_team and away_team:
+                fixtures.append({
+                    "competition": comp_name,
+                    "kickoff_utc": event.get("date", ""),
+                    "home": home_team,
+                    "away": away_team,
+                })
+
+    return fixtures
+
+
+def run_model():
+    team_stats, base_home_1h, base_away_1h = build_ratings()
+    fixtures = fetch_upcoming_fixtures(days_ahead=7)
+
+    with open("fixtures.json", "w") as f:
+        json.dump(fixtures, f, indent=2)
+
+    high_prob_picks = []
     for game in fixtures:
-        comp = game.get("competition", "Premier League")
+        comp = game["competition"]
         comp_factor = COMPETITION_FACTORS.get(comp, 1.0)
         home = normalize_team(game["home"])
         away = normalize_team(game["away"])
@@ -125,32 +243,29 @@ def predict_fixtures(team_stats, base_home_1h, base_away_1h):
         exp_away_1h = a_stats["away_att_1h"] * h_stats["home_def_1h"] * base_away_1h * comp_factor
         draw_prob = calculate_1h_draw_prob(exp_home_1h, exp_away_1h)
 
-        projections.append({
-            "competition": comp,
-            "date": game.get("date", ""),
-            "home": game["home"],
-            "away": game["away"],
-            "exp_1h_home_goals": round(exp_home_1h, 2),
-            "exp_1h_away_goals": round(exp_away_1h, 2),
-            "ht_draw_prob": draw_prob,
-        })
+        # Keep ONLY games meeting the high-probability threshold
+        if draw_prob >= MIN_DRAW_PROB:
+            high_prob_picks.append({
+                "competition": comp,
+                "kickoff_utc": game["kickoff_utc"],
+                "home": game["home"],
+                "away": game["away"],
+                "exp_1h_home_goals": round(exp_home_1h, 2),
+                "exp_1h_away_goals": round(exp_away_1h, 2),
+                "ht_draw_prob": draw_prob,
+            })
 
-    return projections
-
-
-def run_model():
-    team_stats, base_home_1h, base_away_1h = build_ratings()
+    # Sort highest probability first
+    high_prob_picks.sort(key=lambda x: x["ht_draw_prob"], reverse=True)
 
     with open("team_1h_ratings.json", "w") as f:
         json.dump(team_stats, f, indent=2)
 
-    projections = predict_fixtures(team_stats, base_home_1h, base_away_1h)
     with open("football_1h_projections.json", "w") as f:
-        json.dump(projections, f, indent=2)
+        json.dump(high_prob_picks, f, indent=2)
 
-    print(f"Saved {len(team_stats)} team ratings and {len(projections)} fixture projections.")
+    print(f"Scanned {len(fixtures)} upcoming matches -> kept {len(high_prob_picks)} high-probability 1H draws (>= {MIN_DRAW_PROB}%).")
 
 
 if __name__ == "__main__":
     run_model()
-    
