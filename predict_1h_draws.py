@@ -35,6 +35,8 @@ COMPETITION_FACTORS = {
 }
 
 MIN_DRAW_PROB = 42.0
+MIN_1H_XG = 0.14
+PRIOR_WEIGHT = 4.0
 
 TEAM_ALIASES = {
     "Brighton & Hove Albion": "Brighton",
@@ -109,6 +111,13 @@ def normalize_team(name):
     return TEAM_ALIASES.get(name.strip(), name.strip())
 
 
+def smooth_rate(raw_sum, count, baseline_avg, prior_weight=PRIOR_WEIGHT):
+    if count <= 0:
+        return 1.0
+    smoothed_avg = (raw_sum + prior_weight * baseline_avg) / (count + prior_weight)
+    return float(smoothed_avg / baseline_avg)
+
+
 def poisson_prob(k, lam):
     return (lam ** k) * math.exp(-lam) / math.factorial(k)
 
@@ -146,10 +155,13 @@ def build_ratings():
             home_games = df[df["HomeTeam"] == team]
             away_games = df[df["AwayTeam"] == team]
 
-            home_att = float(home_games["HTHG"].mean() / avg_home_1h) if len(home_games) > 0 else 1.0
-            home_def = float(home_games["HTAG"].mean() / avg_away_1h) if len(home_games) > 0 else 1.0
-            away_att = float(away_games["HTAG"].mean() / avg_away_1h) if len(away_games) > 0 else 1.0
-            away_def = float(away_games["HTHG"].mean() / avg_home_1h) if len(away_games) > 0 else 1.0
+            h_count = len(home_games)
+            a_count = len(away_games)
+
+            home_att = smooth_rate(float(home_games["HTHG"].sum()), h_count, avg_home_1h)
+            home_def = smooth_rate(float(home_games["HTAG"].sum()), h_count, avg_away_1h)
+            away_att = smooth_rate(float(away_games["HTAG"].sum()), a_count, avg_away_1h)
+            away_def = smooth_rate(float(away_games["HTHG"].sum()), a_count, avg_home_1h)
 
             team_stats[clean_name] = {
                 "league": league_name,
@@ -219,8 +231,8 @@ def run_model():
     team_stats, base_home_1h, base_away_1h = build_ratings()
     fixtures = fetch_upcoming_fixtures(days_ahead=7)
 
-    with open("fixtures.json", "w") as f:
-        json.dump(fixtures, f, indent=2)
+    with open("fixtures.json", "w", encoding="utf-8") as f:
+        json.dump(fixtures, f, indent=2, ensure_ascii=False)
 
     high_prob_picks = []
     for game in fixtures:
@@ -242,8 +254,12 @@ def run_model():
             "away_def_1h": 1.0,
         })
 
-        exp_home_1h = h_stats["home_att_1h"] * a_stats["away_def_1h"] * base_home_1h * comp_factor
-        exp_away_1h = a_stats["away_att_1h"] * h_stats["home_def_1h"] * base_away_1h * comp_factor
+        raw_home_1h = h_stats["home_att_1h"] * a_stats["away_def_1h"] * base_home_1h * comp_factor
+        raw_away_1h = a_stats["away_att_1h"] * h_stats["home_def_1h"] * base_away_1h * comp_factor
+
+        exp_home_1h = max(MIN_1H_XG, raw_home_1h)
+        exp_away_1h = max(MIN_1H_XG, raw_away_1h)
+
         draw_prob = calculate_1h_draw_prob(exp_home_1h, exp_away_1h)
 
         if draw_prob >= MIN_DRAW_PROB:
@@ -259,11 +275,11 @@ def run_model():
 
     high_prob_picks.sort(key=lambda x: x["ht_draw_prob"], reverse=True)
 
-    with open("team_1h_ratings.json", "w") as f:
-        json.dump(team_stats, f, indent=2)
+    with open("team_1h_ratings.json", "w", encoding="utf-8") as f:
+        json.dump(team_stats, f, indent=2, ensure_ascii=False)
 
-    with open("football_1h_projections.json", "w") as f:
-        json.dump(high_prob_picks, f, indent=2)
+    with open("football_1h_projections.json", "w", encoding="utf-8") as f:
+        json.dump(high_prob_picks, f, indent=2, ensure_ascii=False)
 
     print(f"Scanned {len(fixtures)} upcoming matches -> kept {len(high_prob_picks)} high-probability 1H draws (>= {MIN_DRAW_PROB}%).")
 
