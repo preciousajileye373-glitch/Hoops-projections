@@ -6,34 +6,128 @@
   <title>LinesPicks</title>
   
   <style>
-    :root {
-      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
-      --accent: #38bdf8; --over: #22c55e; --under: #f59e0b; --even: #64748b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 720px; margin: auto; }
-    header { margin-bottom: 16px; }
-    h1 { font-size: 1.35rem; margin-bottom: 4px; }
-    .sub { color: var(--muted); font-size: 0.85rem; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 14px 0; padding-bottom: 4px; }
-    .tab {
-      background: var(--card); color: var(--text); border: 1px solid #334155;
-      padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
-    }
-    .tab.active { background: var(--accent); color: #0f172a; font-weight: 700; border-color: var(--accent); }
-    .grid { display: grid; gap: 12px; }
-    .card { background: var(--card); border-radius: 12px; padding: 14px; border: 1px solid #334155; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.78rem; }
-    .badge { padding: 2px 8px; border-radius: 6px; font-weight: 700; background: #334155; }
-    .HIGH { color: #4ade80; } .MED { color: #facc15; } .LOW { color: #f87171; }
-    .match { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid #334155; font-size: 0.9rem; }
-    .pill { padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
-    .OVER { background: rgba(34,197,94,.2); color: var(--over); }
-    .UNDER { background: rgba(245,158,11,.2); color: var(--under); }
-    .EVEN { background: rgba(100,116,139,.25); color: #cbd5e1; }
-    .pick { margin-top: 8px; padding-top: 8px; border-top: 1px solid #334155; font-weight: 700; color: #4ade80; font-size: 0.92rem; }
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --card-border: #24324d;
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --over: #22c55e;
+    --under: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: radial-gradient(circle at top, #13203d 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 12px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  header { margin-bottom: 12px; }
+  h1 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.72rem;
+    margin-bottom: 10px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tab {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #061224;
+    border-color: var(--accent);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    background: #1e293b;
+    color: #cbd5e1;
+  }
+  .HIGH { color: #4ade80; }
+  .MED { color: #facc15; }
+  .LOW { color: #f87171; }
+  .match {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 0.75rem;
+  }
+  .pill {
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .OVER { background: rgba(34, 197, 94, 0.18); color: var(--over); }
+  .UNDER { background: rgba(245, 158, 11, 0.18); color: var(--under); }
+  .EVEN { background: rgba(100, 116, 139, 0.25); color: #cbd5e1; }
+  .pick {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--card-border);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
   </style>
+  
 </head>
 <body>
   <header>
