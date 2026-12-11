@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LinesPicks</title>
-  
+
   <style>
   :root {
     --bg: #0b1120;
@@ -127,15 +127,14 @@
     color: var(--accent);
   }
   </style>
-  
 </head>
 <body>
   <header>
-  <h1>LinesPicks</h1>
-    
+    <h1>LinesPicks</h1>
     <div class="sub" id="updated">Loading latest model slate...</div>
     <div class="tabs" id="tabs">
       <button class="tab active" data-lg="ALL">ALL</button>
+      <button class="tab" data-lg="1H_DRAWS">1H DRAWS</button>
       <button class="tab" data-lg="EUROLEAGUE">EUROLEAGUE</button>
       <button class="tab" data-lg="ACB">ACB</button>
       <button class="tab" data-lg="BSL">BSL</button>
@@ -145,35 +144,93 @@
   <main class="grid" id="cards"></main>
 
   <script>
-    let allCards = [];
+    let hoopCards = [];
+    let football1HCards = [];
     let currentLeague = "ALL";
 
-    function render() {
-      const box = document.getElementById("cards");
-      const list = currentLeague === "ALL" ? allCards : allCards.filter(c => c.league === currentLeague);
-      if (!list.length) {
-        box.innerHTML = `<div class="card">No upcoming games queued for ${currentLeague}.</div>`;
-        return;
-      }
-      box.innerHTML = list.map(c => `
+    function formatKickoff(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderBasketballCard(c) {
+      return `
         <div class="card">
           <div class="top">
             <span class="badge">${c.league}</span>
             <span class="badge ${c.confidence}">CONF: ${c.confidence}</span>
           </div>
-                  <div class="match">${c.home_team} vs ${c.away_team}</div>
-        <div class="row">
-          <span>1H Proj: <strong>${c.proj_1h}</strong> (Line: ${c.line_1h})</span>
-          <span class="pill ${c.signal}">${c.signal}</span>
-        </div>
-        
+          <div class="match">${c.home_team} vs ${c.away_team}</div>
+          <div class="row">
+            <span>1H Proj: <strong>${c.proj_1h}</strong> (Line: ${c.line_1h})</span>
+            <span class="pill ${c.signal}">${c.signal}</span>
+          </div>
           <div class="row">
             <span>FT Total: <strong>${c.ft_total}</strong> (${c.ft_home} / ${c.ft_away})</span>
             <span class="pill ${c.ft_lean}">${c.ft_lean}</span>
           </div>
           <div class="pick">Direct Pick: ${c.pick}</div>
         </div>
-      `).join("");
+      `;
+    }
+
+    function renderFootball1HCard(g) {
+      const prob = Number(g.ht_draw_prob || 0);
+      const confClass = prob >= 55 ? "HIGH" : prob >= 47 ? "MED" : "LOW";
+      const kickoffText = formatKickoff(g.kickoff_utc);
+      return `
+        <div class="card">
+          <div class="top">
+            <span class="badge">${g.competition} • 1H DRAW</span>
+            <span class="badge ${confClass}">${prob}% DRAW</span>
+          </div>
+          <div class="match">${g.home} vs ${g.away}</div>
+          <div class="row">
+            <span>Exp 1H Goals: <strong>${g.exp_1h_home_goals}</strong> – <strong>${g.exp_1h_away_goals}</strong></span>
+            <span class="pill EVEN">${kickoffText}</span>
+          </div>
+          <div class="pick">Direct Pick: 1H Draw (${prob}%)</div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const box = document.getElementById("cards");
+
+      if (currentLeague === "1H_DRAWS") {
+        if (!football1HCards.length) {
+          box.innerHTML = `<div class="card">No high-probability 1H draw games queued right now.</div>`;
+          return;
+        }
+        box.innerHTML = football1HCards.map(renderFootball1HCard).join("");
+        return;
+      }
+
+      if (currentLeague === "ALL") {
+        const fbHtml = football1HCards.map(renderFootball1HCard).join("");
+        const bbHtml = hoopCards.map(renderBasketballCard).join("");
+        if (!fbHtml && !bbHtml) {
+          box.innerHTML = `<div class="card">No upcoming games queued.</div>`;
+          return;
+        }
+        box.innerHTML = fbHtml + bbHtml;
+        return;
+      }
+
+      const list = hoopCards.filter(c => c.league === currentLeague);
+      if (!list.length) {
+        box.innerHTML = `<div class="card">No upcoming games queued for ${currentLeague}.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(renderBasketballCard).join("");
     }
 
     document.getElementById("tabs").addEventListener("click", e => {
@@ -184,18 +241,35 @@
       render();
     });
 
-    fetch("projections.json?v=" + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        allCards = data.cards || data;
+    const cacheBust = "?v=" + Date.now();
+
+    Promise.allSettled([
+      fetch("projections.json" + cacheBust).then(r => r.ok ? r.json() : null),
+      fetch("football_1h_projections.json" + cacheBust).then(r => r.ok ? r.json() : [])
+    ]).then(([hoopsRes, fbRes]) => {
+      let updatedLabel = "";
+
+      if (hoopsRes.status === "fulfilled" && hoopsRes.value) {
+        const data = hoopsRes.value;
+        hoopCards = data.cards || (Array.isArray(data) ? data : []);
         if (data.updated_utc) {
-          document.getElementById("updated").textContent = "Auto-updated: " + data.updated_utc;
+          updatedLabel = "Auto-updated: " + data.updated_utc;
         }
-        render();
-      })
-      .catch(() => {
-        document.getElementById("updated").textContent = "Waiting for first projections.json run...";
-      });
+      }
+
+      if (fbRes.status === "fulfilled" && Array.isArray(fbRes.value)) {
+        football1HCards = fbRes.value;
+      }
+
+      if (!updatedLabel) {
+        updatedLabel = football1HCards.length || hoopCards.length
+          ? "Live projections loaded"
+          : "Waiting for projections run...";
+      }
+
+      document.getElementById("updated").textContent = updatedLabel;
+      render();
+    });
   </script>
 </body>
 </html>
