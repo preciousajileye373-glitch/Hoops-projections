@@ -1,0 +1,62 @@
+[
+  {
+    "competition": "Premier League",
+    "date": "2026-12-12",
+    "home": "Manchester City",
+    "away": "Chelsea"
+  },
+  {
+    "competition": "Premier League",
+    "date": "2026-12-12",
+    "home": "Fulham",
+    "away": "Brentford"
+  },
+  {
+    "competition": "La Liga",
+    "date": "2026-12-12",
+    "home": "Villarreal",
+    "away": "Rayo Vallecano"
+  },
+  {
+    "competition": "Serie A",
+    "date": "2026-12-13",
+    "home": "Napoli",
+    "away": "AC Milan"
+  },
+  {
+    "competition": "Bundesliga",
+    "date": "2026-12-12",
+    "home": "Borussia Dortmund",
+    "away": "Augsburg"
+  },
+  {
+    "competition": "Ligue 1",
+    "date": "2026-12-12",
+    "home": "Nice",
+    "away": "Lens"
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Atalanta",
+    "away": "Mjällby AIF"
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Panathinaikos",
+    "away": "Brighton"
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Monaco",
+    "away": "Lincoln Red Imps"
+  },
+  {
+    "competition": "Conference League",
+    "date": "2026-12-17",
+    "home": "Ajax",
+    "away": "Getafe"
+  }
+]
