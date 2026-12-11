@@ -228,11 +228,12 @@
                 const list = hoopCards.filter(
         c => String(c.league || "").trim().toUpperCase() === currentLeague
       );
-      if (!list.length) {
-        const leaguesFound = [...new Set(hoopCards.map(x => x.league))].join(", ") || "none";
-        box.innerHTML = `<div class="card">No upcoming games queued for ${currentLeague} (loaded: ${hoopCards.length}, leagues: ${leaguesFound}).</div>`;
+            if (!list.length) {
+        const leaguesFound = [...new Set(hoopCards.map(x => String(x.league || "")))].join(", ") || "none";
+        box.innerHTML = `<div class="card">No upcoming games queued for [${currentLeague}] (loaded: ${hoopCards.length}, leagues: [${leaguesFound}]).</div>`;
         return;
-      }
+            }
+      
       
       
       box.innerHTML = list.map(renderBasketballCard).join("");
