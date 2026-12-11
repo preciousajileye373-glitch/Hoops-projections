@@ -4,7 +4,6 @@ import math
 import urllib.request
 import pandas as pd
 
-# Historical 2026/27 CSVs for 1H goal ratings (Free, no key)
 HISTORICAL_LEAGUES = {
     "Premier League": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
     "La Liga": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
@@ -13,7 +12,6 @@ HISTORICAL_LEAGUES = {
     "Ligue 1": "https://www.football-data.co.uk/mmz4281/2627/F1.csv",
 }
 
-# Free ESPN scoreboard endpoints for upcoming fixtures (No API key)
 FIXTURE_SOURCES = {
     "Premier League": "eng.1",
     "La Liga": "esp.1",
@@ -36,7 +34,6 @@ COMPETITION_FACTORS = {
     "Conference League": 0.99,
 }
 
-# Only keep matches at or above this 1H Draw % threshold
 MIN_DRAW_PROB = 42.0
 
 TEAM_ALIASES = {
@@ -169,45 +166,51 @@ def build_ratings():
 
 def fetch_upcoming_fixtures(days_ahead=7):
     today = datetime.datetime.now(datetime.timezone.utc).date()
-    end_date = today + datetime.timedelta(days=days_ahead)
-    date_range = f"{today.strftime('%Y%m%d')}-{end_date.strftime('%Y%m%d')}"
-
+    seen_events = set()
     fixtures = []
-    for comp_name, slug in FIXTURE_SOURCES.items():
-        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date_range}&limit=100"
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-        except Exception as e:
-            print(f"Warning: could not fetch {comp_name}: {e}")
-            continue
 
-        for event in data.get("events", []):
-            status = event.get("status", {}).get("type", {}).get("state", "")
-            if status != "pre":
+    for offset in range(days_ahead + 1):
+        day_str = (today + datetime.timedelta(days=offset)).strftime("%Y%m%d")
+        for comp_name, slug in FIXTURE_SOURCES.items():
+            url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={day_str}&limit=100"
+            try:
+                req = urllib.request.Request(url)
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+            except Exception as e:
+                print(f"Warning: could not fetch {comp_name} on {day_str}: {e}")
                 continue
 
-            competitions = event.get("competitions", [])
-            if not competitions:
-                continue
+            for event in data.get("events", []):
+                event_id = event.get("id")
+                if event_id in seen_events:
+                    continue
+                seen_events.add(event_id)
 
-            competitors = competitions[0].get("competitors", [])
-            home_team = ""
-            away_team = ""
-            for c in competitors:
-                if c.get("homeAway") == "home":
-                    home_team = c.get("team", {}).get("displayName", "")
-                elif c.get("homeAway") == "away":
-                    away_team = c.get("team", {}).get("displayName", "")
+                status = event.get("status", {}).get("type", {}).get("state", "")
+                if status != "pre":
+                    continue
 
-            if home_team and away_team:
-                fixtures.append({
-                    "competition": comp_name,
-                    "kickoff_utc": event.get("date", ""),
-                    "home": home_team,
-                    "away": away_team,
-                })
+                competitions = event.get("competitions", [])
+                if not competitions:
+                    continue
+
+                competitors = competitions[0].get("competitors", [])
+                home_team = ""
+                away_team = ""
+                for c in competitors:
+                    if c.get("homeAway") == "home":
+                        home_team = c.get("team", {}).get("displayName", "")
+                    elif c.get("homeAway") == "away":
+                        away_team = c.get("team", {}).get("displayName", "")
+
+                if home_team and away_team:
+                    fixtures.append({
+                        "competition": comp_name,
+                        "kickoff_utc": event.get("date", ""),
+                        "home": home_team,
+                        "away": away_team,
+                    })
 
     return fixtures
 
@@ -243,7 +246,6 @@ def run_model():
         exp_away_1h = a_stats["away_att_1h"] * h_stats["home_def_1h"] * base_away_1h * comp_factor
         draw_prob = calculate_1h_draw_prob(exp_home_1h, exp_away_1h)
 
-        # Keep ONLY games meeting the high-probability threshold
         if draw_prob >= MIN_DRAW_PROB:
             high_prob_picks.append({
                 "competition": comp,
@@ -255,7 +257,6 @@ def run_model():
                 "ht_draw_prob": draw_prob,
             })
 
-    # Sort highest probability first
     high_prob_picks.sort(key=lambda x: x["ht_draw_prob"], reverse=True)
 
     with open("team_1h_ratings.json", "w") as f:
@@ -269,3 +270,4 @@ def run_model():
 
 if __name__ == "__main__":
     run_model()
+            
